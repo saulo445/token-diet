@@ -1,0 +1,25 @@
+{
+  "name": "token-diet",
+  "version": "0.1.0",
+  "description": "Two zero-dependency Agent Skills (context-diet + repo-skeleton) that cut AI coding agent token waste.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "audit-context": "node skills/context-diet/scripts/audit-context.mjs",
+    "skeleton": "node skills/repo-skeleton/scripts/build-skeleton.mjs"
+  },
+  "keywords": [
+    "agent-skills",
+    "ai-agents",
+    "token-optimization",
+    "context-engineering",
+    "claude-code",
+    "cursor",
+    "developer-tools"
+  ],
+  "license": "MIT"
+}

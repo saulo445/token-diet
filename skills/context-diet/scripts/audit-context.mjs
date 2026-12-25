@@ -66,7 +66,7 @@ const GENERIC_FILLER_PATTERNS = [
 
 function requireValue(argv, index, flag) {
   const value = argv[index];
-  if (value === undefined || value.startsWith("-")) {
+  if (value === undefined || (value.startsWith("-") && !/^-\d/.test(value))) {
     throw new Error(`Missing value for ${flag}`);
   }
   return value;

@@ -1,0 +1,59 @@
+name: Benchmark
+
+on:
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Clone sample open-source repositories
+        run: |
+          mkdir -p /tmp/bench
+          git clone --depth=1 https://github.com/expressjs/express.git /tmp/bench/express
+          git clone --depth=1 https://github.com/colinhacks/zod.git /tmp/bench/zod
+          git clone --depth=1 https://github.com/honojs/hono.git /tmp/bench/hono
+          git clone --depth=1 https://github.com/fastapi/fastapi.git /tmp/bench/fastapi
+
+      - name: Run token-diet benchmarks
+        run: |
+          node --input-type=module -e '
+            import { execFileSync } from "node:child_process";
+            import { buildSkeleton, formatMarkdown } from "./skills/repo-skeleton/scripts/build-skeleton.mjs";
+            import { auditContext } from "./skills/context-diet/scripts/audit-context.mjs";
+
+            const targets = [
+              { name: "expressjs/express", dir: "/tmp/bench/express", lang: "JavaScript" },
+              { name: "colinhacks/zod", dir: "/tmp/bench/zod", lang: "TypeScript" },
+              { name: "honojs/hono", dir: "/tmp/bench/hono", lang: "TypeScript" },
+              { name: "fastapi/fastapi", dir: "/tmp/bench/fastapi", lang: "Python" },
+            ];
+
+            console.log("=== BENCHMARK TABLE ===");
+            console.log("| Repository | Lang | Files (tests skipped) | Raw Tokens | Skeleton Tokens | Saved | Always-On Context | Heavy Files (>=80KB) |");
+            console.log("| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |");
+
+            for (const t of targets) {
+              const sha = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: t.dir, encoding: "utf8" }).trim();
+              const sk = buildSkeleton({ cwd: t.dir });
+              const ctx = auditContext({ cwd: t.dir });
+              const trunc = sk.stats.truncated ? "+" : "";
+              console.log(
+                `| ${t.name} (\`${sha}\`) | ${t.lang} | ${sk.stats.includedFiles}${trunc} (${sk.stats.skippedTestFiles}) | ~${sk.stats.rawTokens.toLocaleString("en-US")} | ~${sk.stats.skeletonTokens.toLocaleString("en-US")} | **${sk.stats.savedPercent}%** | ~${ctx.summary.totalPerTurnTokens.toLocaleString("en-US")}/turn (${ctx.summary.instructionFileCount} files) | ${ctx.summary.heavyFileCount} |`
+              );
+            }
+
+            console.log("\n=== SAMPLE OUTPUT: expressjs/express (first 35 lines) ===");
+            const expressSk = buildSkeleton({ cwd: "/tmp/bench/express", dir: "lib" });
+            console.log(formatMarkdown(expressSk).split("\n").slice(0, 35).join("\n"));
+
+            console.log("\n=== SAMPLE OUTPUT: honojs/hono src/ (first 35 lines) ===");
+            const honoSk = buildSkeleton({ cwd: "/tmp/bench/hono", dir: "src" });
+            console.log(formatMarkdown(honoSk).split("\n").slice(0, 35).join("\n"));
+          '

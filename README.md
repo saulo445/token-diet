@@ -112,6 +112,10 @@ token-diet/
 npm test
 ```
 
+## Related Skills
+
+- [**pre-pr-audit**](https://github.com/saulo445/pre-pr-audit) — Deterministic `git diff` audit before every Pull Request (secrets, focused tests, debug leftovers, lockfile drift, and evidence-based PR drafts).
+
 ## License
 
 [MIT](./LICENSE)

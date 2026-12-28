@@ -31,6 +31,7 @@ test("extractSymbols parses JS/TS, Python, Go, and Rust signatures with line num
     "  return id;",
     "}",
     "export const formatName = (name: string) => name.trim();",
+    'app.get("trust proxy fn");',
     'app.get("/api/health", handler);',
   ].join("\n");
 
@@ -42,7 +43,7 @@ test("extractSymbols parses JS/TS, Python, Go, and Rust signatures with line num
       "2:export class AuthService",
       "3:export fn fetchUser(id: string)",
       "6:export const formatName(name: string) =>",
-      "7:GET /api/health",
+      "8:GET /api/health",
     ],
   );
 

@@ -192,7 +192,7 @@ export function extractSymbols(filePath, content, maxSymbols = 25) {
         push(symbols, lineNo, "fn", `export const ${m[1]}(${compactParams(m[2])}) =>`);
       } else if ((m = /^export\s+const\s+([A-Za-z0-9_$]+)/.exec(line))) {
         push(symbols, lineNo, "const", `export const ${m[1]}`);
-      } else if ((m = /\b(?:app|router)\.(get|post|put|patch|delete)\(\s*["'`]([^"'`]+)["'`]/i.exec(line))) {
+      } else if ((m = /\b(?:app|router)\.(get|post|put|patch|delete)\(\s*["'`](\/[^"'`]*)["'`]/i.exec(line))) {
         push(symbols, lineNo, "route", `${m[1].toUpperCase()} ${m[2]}`);
       } else if ((m = /^(?:async\s+)?function\s+([A-Za-z0-9_$]+)\s*\(([^)]*)\)/.exec(line))) {
         push(fallbackSymbols, lineNo, "fn", `fn ${m[1]}(${compactParams(m[2])})`);

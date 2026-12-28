@@ -70,18 +70,33 @@ node skills/repo-skeleton/scripts/build-skeleton.mjs
 node skills/repo-skeleton/scripts/build-skeleton.mjs --dir src --include-docs
 ```
 
-### Example Output (`repo-skeleton`)
+### Measured Real-World Benchmarks
+
+Verified via the reproducible [Benchmark workflow](./.github/workflows/benchmark.yml) (`~4 chars/token` heuristic):
+
+| Repository | Language | Files Scanned (Tests Skipped) | Raw Tokens | Skeleton Tokens | Saved | `context-diet` Finding |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| `honojs/hono` (`src/`, `e5918fd`) | TypeScript | 157 (111) | ~196,443 | ~8,208 | **95.8%** | 8 heavy files (>=80 KB) |
+| `expressjs/express` (`43fca52`) | JavaScript | 50 (92) | ~27,854 | ~1,246 | **95.5%** | 1 heavy file |
+| `colinhacks/zod` (`43ef188`) | TypeScript | 200+ (207) | ~150,441 | ~7,039 | **95.3%** | ~5,982 tokens/turn root instruction file, 36 heavy files |
+| `fastapi/fastapi` (`daed8bb`) | Python | 200+ (688) | ~25,476 | ~7,540 | **70.4%** | 60 heavy files (>=80 KB) |
+
+### Real Output Excerpt (`honojs/hono` `src/`)
 
 ```markdown
-# Repo Skeleton (`.`)
-> **Files:** 24 included, 11 test file(s) skipped | **Tokens:** ~41,200 raw -> ~1,480 skeleton (**96.4% saved**)
-- **package.json:** pkg: `acme-api` | scripts: `dev`, `build`, `test`, `lint`
+# Repo Skeleton (`src`)
+> **Files:** 157 included, 111 test file(s) skipped | **Tokens:** ~196,443 raw -> ~8,208 skeleton (**95.8% saved**)
+- **package.json:** pkg: `hono` | scripts: `test`, `test:watch`, `check`, `lint`, `build`, ... | main: `dist/index.js`
 
-- **`src/routes/orders.ts`** (184L)
-  - `L14` export interface OrderInput
-  - `L29` POST /api/orders
-  - `L64` GET /api/orders/:id
-  - `L102` export fn createOrder(input: OrderInput)
+- **`src/client/client.ts`** (250L)
+  - `L151` export const hc
+- **`src/client/fetch-result-please.ts`** (101L)
+  - `L14` export fn fetchRP(fetchRes: Response | Promise<Response>)
+  - `L51` export class DetailedError
+- **`src/client/utils.ts`** (131L)
+  - `L11` export const mergePath(base: string, path: string) =>
+  - `L22` export const replaceUrlParam(urlString: string, params: Record<strin...) =>
+  - `L35` export const buildSearchParams(query: Record<string, string | string[]>) =>
 ```
 
 ---

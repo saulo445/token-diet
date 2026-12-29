@@ -1,3 +1,5 @@
+![token-diet](./docs/banner.jpg)
+
 # token-diet
 
 [![CI](https://github.com/saulo445/token-diet/actions/workflows/ci.yml/badge.svg)](https://github.com/saulo445/token-diet/actions/workflows/ci.yml)
